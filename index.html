@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="このアプリをダウンロードしようとした人の累計を表示します。">
+  <title>ダウンロード統計</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: #f3f0e9;
+      color: #333;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+    }
+
+    .container {
+      width: min(100%, 560px);
+      padding: 36px 24px;
+    }
+
+    h1 {
+      margin: 0 0 36px;
+      font-size: 26px;
+    }
+
+    .intro, .message {
+      margin: 12px 0;
+      font-size: clamp(18px, 4vw, 23px);
+      line-height: 1.7;
+    }
+
+    #count {
+      margin: 16px 0;
+      color: #e77b36;
+      font-size: clamp(42px, 11vw, 68px);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .note {
+      margin-top: 36px;
+      color: #777;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>ダウンロード統計</h1>
+    <p class="intro">このアプリを</p>
+    <div id="count" aria-live="polite">読み込み中...</div>
+    <p class="message">の人がダウンロードしようとしました</p>
+    <p class="note">累計訪問者数</p>
+  </main>
+
+  <script>
+    fetch("/api/visit")
+      .then((response) => {
+        if (!response.ok) throw new Error("通信に失敗しました");
+        return response.json();
+      })
+      .then((data) => {
+        document.getElementById("count").textContent =
+          Number(data.count).toLocaleString("ja-JP") + "人";
+      })
+      .catch(() => {
+        document.getElementById("count").textContent = "取得できません";
+      });
+  </script>
+</body>
+</html>
